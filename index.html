@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0F16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>单缝衍射相量图 · 相量圆弧—弦长联动仪</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0A0F16; --panel:#0E1520; --panel2:#111B28; --line:#253348; --line2:#3B4C66;
+  --text:#E8F1FF; --dim:#8A9BB0; --cyan:#45D0FF; --orange:#FF7A45; --magenta:#FF4FA3;
+  --green:#7CFFB2; --yellow:#F3C969; --grid:#1B2635; --bad:#FF5C5C; --ok:#7CFFB2;
+}
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F4F7FB; --panel:#FFFFFF; --panel2:#F7FAFD; --line:#D7E2EF; --line2:#AEBED1;
+  --text:#122033; --dim:#526579; --cyan:#087FA8; --orange:#C34A12; --magenta:#B32469;
+  --green:#0F7A4A; --yellow:#8A5A00; --grid:#E4ECF5; --bad:#B42318; --ok:#0F7A4A;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.7;overflow-x:hidden}
+button,a,input{font-family:inherit}
+button{touch-action:manipulation}
+.app{max-width:1480px;margin:0 auto;padding:12px 12px 40px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start;padding:6px 2px 12px}
+.brand{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--cyan);font-size:11px;letter-spacing:1.5px}
+.top h1{font-size:clamp(19px,3.2vw,30px);line-height:1.35;margin:2px 0 2px;letter-spacing:.2px}
+.top .sub{color:var(--dim);font-size:12px;margin:0}
+.top-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:6px;padding:7px 10px;font-size:12px;line-height:1.4;min-height:38px;text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--cyan)}
+.btn.primary{border-color:var(--cyan);color:var(--cyan)}
+.btn.on{border-color:var(--green);color:var(--green)}
+.badge{font-size:10px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 7px;white-space:nowrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.card h2{font-size:14px;line-height:1.4;margin:0 0 6px;color:var(--text)}
+.card h3{font-size:12px;line-height:1.5;margin:12px 0 4px;color:var(--cyan)}
+.card p,.card li{font-size:12px;line-height:1.8;color:var(--dim)}
+.card p{margin:5px 0}
+.card b{color:var(--text)}
+.card .formula{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--cyan);font-size:12px}
+.controls{margin-bottom:12px}
+.controls-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+.slider{display:block;min-width:0}
+.slider .lab{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--dim);margin-bottom:1px}
+.slider output{font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--text);font-weight:700}
+input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--cyan);background:transparent}
+.presets{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 6px}
+.preset{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:5px 9px;font-size:11px;min-height:36px;cursor:pointer}
+.preset.on{border-color:var(--green);color:var(--green)}
+.toggles{display:flex;flex-wrap:wrap;gap:5px 10px;font-size:11px;color:var(--dim);margin:4px 0}
+.toggles label{display:inline-flex;align-items:center;gap:4px;min-height:32px;cursor:pointer}
+input[type=checkbox]{width:15px;height:15px;accent-color:var(--cyan)}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;align-items:center}
+.hint{font-size:10px;color:var(--dim);margin-left:4px}
+.main-grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:12px;align-items:start}
+.side{display:grid;gap:12px}
+.phasor-card canvas{display:block;width:100%;height:min(60vh,530px);min-height:360px;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin-top:5px}
+.side canvas{display:block;width:100%;height:230px;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin-top:5px}
+.ruler-wrap{margin-top:4px}
+.ruler-wrap canvas{display:block;width:100%;height:66px;min-height:0;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px}
+.ro{border:1px solid var(--line);background:var(--panel2);border-radius:5px;padding:4px 7px;min-width:0}
+.ro span{display:block;font-size:9px;color:var(--dim);white-space:nowrap}
+.ro b{display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.ro.orange b{color:var(--orange)}
+.ro.cyan b{color:var(--cyan)}
+.ro.magenta b{color:var(--magenta)}
+.ro.green b{color:var(--green)}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;margin-top:7px}
+.bar-row .bl{display:flex;justify-content:space-between;font-size:10px;color:var(--dim)}
+.bar-row .bl b{font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--text)}
+.bar{height:7px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:2px}
+.bar > i{display:block;height:100%;width:0;background:var(--orange);transition:width .08s linear}
+.bar.int > i{background:var(--magenta)}
+.narrative{margin-top:12px}
+.narrative .now{font-size:13px;color:var(--text);border-left:3px solid var(--cyan);padding:6px 10px;background:var(--panel2);border-radius:0 5px 5px 0;min-height:44px}
+.narrative .now b{color:var(--cyan)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.step{border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:7px;font-size:10px;line-height:1.65;color:var(--dim)}
+.step b{display:block;color:var(--green);font-size:11px;margin-bottom:2px}
+.formula-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fbox{border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:8px}
+.fbox .q{font-size:10px;color:var(--yellow);margin-bottom:2px}
+.fbox .eq{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:12px;color:var(--cyan);line-height:1.7;overflow-wrap:anywhere}
+.fbox .note{font-size:10px;color:var(--dim);line-height:1.7;margin-top:3px}
+details{border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:6px 9px;margin:5px 0}
+summary{cursor:pointer;font-size:12px;color:var(--text);outline:none;min-height:30px;display:flex;align-items:center}
+details[open] summary{color:var(--cyan)}
+details .ans{font-size:11px;line-height:1.8;color:var(--dim);border-top:1px dashed var(--line);padding-top:5px;margin-top:5px}
+table.special{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}
+table.special th,table.special td{border:1px solid var(--line);padding:4px 6px;text-align:left;line-height:1.6}
+table.special th{color:var(--dim);font-weight:500;background:var(--panel2)}
+table.special td{font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--text)}
+.warn{border-left:3px solid var(--bad);background:var(--panel2);padding:6px 9px;border-radius:0 5px 5px 0;font-size:11px;line-height:1.8;margin:6px 0}
+.tip{border-left:3px solid var(--green);background:var(--panel2);padding:6px 9px;border-radius:0 5px 5px 0;font-size:11px;line-height:1.8;margin:6px 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:10px;color:var(--dim);margin-top:4px}
+.legend i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:3px}
+footer{font-size:10px;color:var(--dim);line-height:1.8;margin-top:14px;padding:0 4px}
+@media(max-width:980px){.main-grid{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+  .app{padding:8px 8px 28px}.top{padding:2px 2px 8px}.top h1{font-size:20px}
+  .card{padding:10px}.controls-top{grid-template-columns:1fr;gap:6px}
+  .side{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}
+  .readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.bars{grid-template-columns:1fr}
+  .formula-grid{grid-template-columns:1fr}
+  .phasor-card canvas{height:390px;min-height:360px}.side canvas{height:215px}
+  .top-actions .badge{display:none}
+  .preset{font-size:10px;padding:4px 7px}.btn{font-size:11px;padding:7px 9px}
+}
+@media(max-width:390px){.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.top h1{font-size:18px}}
+.phasor-card .ruler-wrap canvas{height:66px;min-height:0}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div>
+    <div class="brand">SINGLE-SLIT // PHASOR ARC–CHORD BENCH</div>
+    <h1>单缝衍射：相量圆弧—弦长联动仪</h1>
+    <p class="sub">子波首尾相连 → 等转角圆弧 → 合振幅弦长 → 强度 = 弦长²</p>
+  </div>
+  <div class="top-actions">
+    <div class="badge">手机可拖动 · 离线单文件</div>
+    <button class="btn" id="themeBtn" type="button">亮 / 暗</button>
+    <a class="btn primary" id="downloadLink" href="./index.html" download="单缝衍射相量图.html">下载 HTML</a>
+  </div>
+</header>
+
+<section class="card controls" aria-label="控制台">
+  <div class="controls-top">
+    <label class="slider"><div class="lab"><span>衍射角 θ</span><output id="thetaOut">10.0°</output></div><input id="theta" type="range" min="0" max="60" step="0.1" value="10"></label>
+    <label class="slider"><div class="lab"><span>缝宽 / 波长 a/λ</span><output id="ratioOut">3.0</output></div><input id="ratio" type="range" min="1" max="5" step="0.05" value="3"></label>
+    <label class="slider"><div class="lab"><span>子波数 N</span><output id="nOut">16</output></div><input id="n" type="range" min="3" max="256" step="1" value="16"></label>
+  </div>
+  <div class="presets" aria-label="关键状态预设">
+    <button class="preset" data-phi="0" type="button">中央极大 Φ=0</button>
+    <button class="preset" data-phi="3.14159265" type="button">半圆 Φ=π</button>
+    <button class="preset" data-phi="6.2831853" type="button">第一极小 Φ=2π</button>
+    <button class="preset" data-phi="8.9868189" type="button">次极大 Φ≈8.986</button>
+    <button class="preset" data-phi="12.5663706" type="button">第二极小 Φ=4π</button>
+  </div>
+  <div class="toggles">
+    <label><input id="showVectors" type="checkbox" checked> 离散小矢量</label>
+    <label><input id="showArc" type="checkbox" checked> 连续圆弧</label>
+    <label><input id="showRadii" type="checkbox" checked> 半径 / 圆心</label>
+    <label><input id="showAngles" type="checkbox" checked> β / Φ 角度</label>
+    <label><input id="showZoom" type="checkbox" checked> 局部放大</label>
+    <label><input id="showRuler" type="checkbox" checked> 相位尺</label>
+  </div>
+  <div class="actions">
+    <button class="btn" id="playBtn" type="button">▶ 自动扫描 θ</button>
+    <button class="btn" id="infBtn" type="button">N → ∞</button>
+    <button class="btn" id="resetBtn" type="button">复位</button>
+    <span class="hint">提示：在右侧强度曲线上左右拖动，也能改 θ。</span>
+  </div>
+</section>
+
+<main class="main-grid">
+  <section class="card phasor-card">
+    <h2>1 · 相量图（复振幅平面，不是空间波前）</h2>
+    <canvas id="phasor" aria-label="单缝衍射相量圆弧与弦长图"></canvas>
+    <div class="readouts">
+      <div class="ro cyan"><span>总相位 Φ</span><b id="roPhi">—</b></div>
+      <div class="ro cyan"><span>半角 β = Φ/2</span><b id="roBeta">—</b></div>
+      <div class="ro"><span>半径 R = A₀/Φ</span><b id="roR">—</b></div>
+      <div class="ro orange"><span>弦长 A / A₀</span><b id="roA">—</b></div>
+      <div class="ro"><span>有限 N 的 A_N / A₀</span><b id="roAN">—</b></div>
+      <div class="ro magenta"><span>强度 I / I₀</span><b id="roI">—</b></div>
+      <div class="ro"><span>相邻相位差 Δφ</span><b id="roDphi">—</b></div>
+      <div class="ro green"><span>子波数 N</span><b id="roN">—</b></div>
+    </div>
+    <div class="bars">
+      <div class="bar-row"><div class="bl"><span>弦长 |A| / A₀</span><b id="barAVal">—</b></div><div class="bar"><i id="barA"></i></div></div>
+      <div class="bar-row"><div class="bl"><span>强度 I / I₀</span><b id="barIVal">—</b></div><div class="bar int"><i id="barI"></i></div></div>
+    </div>
+    <div class="ruler-wrap"><canvas id="ruler" aria-label="相位尺"></canvas></div>
+    <div class="legend"><span><i style="background:var(--cyan)"></i>连续圆弧 / 小矢量 / 弧长 A₀</span><span><i style="background:var(--orange)"></i>合振幅弦 PQ</span><span><i style="background:var(--magenta)"></i>强度 ∝ A²</span><span><i style="background:var(--dim)"></i>半径 / 角度辅助</span></div>
+  </section>
+
+  <div class="side">
+    <section class="card">
+      <h2>2 · 单缝几何与光程差</h2>
+      <canvas id="geometry" aria-label="单缝几何与光程差"></canvas>
+      <p>N 条等宽子带，每条振幅 A₀/N；相邻子带的光程差均匀增加，所以相位也均匀增加。</p>
+    </section>
+    <section class="card">
+      <h2>3 · 强度曲线</h2>
+      <canvas id="intensity" aria-label="单缝衍射强度曲线"></canvas>
+      <p>横轴 β/π（也就是 a sinθ/λ），纵轴 I/I₀。拖动曲线可直接改 θ；曲线不随 a/λ 变形，只是工作点横坐标变化。</p>
+    </section>
+  </div>
+</main>
+
+<section class="card narrative" aria-live="polite">
+  <h2>现在发生了什么？</h2>
+  <div class="now" id="nowText"></div>
+  <div class="steps">
+    <div class="step"><b>1 子波</b>缝上每一点发一个等幅子波，每份 A₀/N。</div>
+    <div class="step"><b>2 相位</b>相邻子波相位差 Δφ = Φ/N。</div>
+    <div class="step"><b>3 首尾相连</b>等幅、等转角 → 折线逼近圆弧。</div>
+    <div class="step"><b>4 弦</b>首尾连线 PQ 就是合振幅 A。</div>
+    <div class="step"><b>5 平方</b>光强 I ∝ |A|²；所以 I/I₀=(A/A₀)²。</div>
+  </div>
+</section>
+
+<section class="card" style="margin-top:12px">
+  <h2>把图读成公式</h2>
+  <div class="formula-grid">
+    <div class="fbox"><div class="q">相位与几何</div><div class="eq">Φ = 2π a sinθ / λ<br>β = Φ/2 = π a sinθ / λ</div><div class="note">Δ=a sinθ 是边缘光程差；Φ 是整条缝总相位跨度（不是 β）。</div></div>
+    <div class="fbox"><div class="q">连续圆弧：半径由弧长固定决定</div><div class="eq">R = A₀/Φ<br>弧长 = RΦ = A₀</div><div class="note">总弧长始终是 A₀（所有子波振幅之和）；Φ 越大，半径越小、弯得越厉害。</div></div>
+    <div class="fbox"><div class="q">弦长 = 合振幅</div><div class="eq">A = 2R sinβ = A₀ sincβ<br>sincβ = sinβ / β</div><div class="note">弦是首尾连线，不是弧长；A 可为负，负号表示弦朝负实轴，相位反转 π。</div></div>
+    <div class="fbox"><div class="q">有限 N 份子波</div><div class="eq">A_N/A₀ = sinβ / [N sin(β/N)]<br>→ sinβ/β (N→∞)</div><div class="note">这就是“折线越来越像圆弧”的定量版本；N 越大，A_N 越接近 A。</div></div>
+    <div class="fbox"><div class="q">强度</div><div class="eq">I/I₀ = (A/A₀)² = (sinβ/β)²</div><div class="note">光强 ∝ 振幅平方；极小是 A=0，不是负强度。</div></div>
+    <div class="fbox"><div class="q">极小 / 次极大</div><div class="eq">a sinθ = mλ ↔ β = mπ<br>次极大 β ≈ 4.493 → Φ≈8.986</div><div class="note">第一极小 Φ=2π；次极大不在 π/2 处，强度约 0.047 I₀。</div></div>
+  </div>
+</section>
+
+<section class="card" style="margin-top:12px">
+  <h2>关键状态对照</h2>
+  <table class="special">
+    <tr><th>状态</th><th>Φ</th><th>β</th><th>图形</th><th>A/A₀</th><th>I/I₀</th></tr>
+    <tr><td>中央极大</td><td>0</td><td>0</td><td>直线</td><td>1</td><td>1</td></tr>
+    <tr><td>半圆</td><td>π</td><td>π/2</td><td>半圆弧</td><td>2/π≈0.637</td><td>≈0.405</td></tr>
+    <tr><td>第一极小</td><td>2π</td><td>π</td><td>整圆闭合</td><td>0</td><td>0</td></tr>
+    <tr><td>次极大</td><td>≈8.986</td><td>≈4.493</td><td>绕 1 圈多，弦反向</td><td>≈−0.217</td><td>≈0.047</td></tr>
+    <tr><td>第二极小</td><td>4π</td><td>2π</td><td>两圈闭合</td><td>0</td><td>0</td></tr>
+  </table>
+</section>
+
+<section class="card" style="margin-top:12px">
+  <h2>自己验证（先想，再点开）</h2>
+  <details><summary>1. 当 Φ=0 时，弦为什么是 A₀？</summary><div class="ans">θ=0 时所有子波同相，每个小矢量方向相同；N 段首尾相接成一条直线，总长 N·(A₀/N)=A₀。所以 A/A₀=1，I/I₀=1。此时 R=A₀/Φ→∞，圆弧退化成直线。</div></details>
+  <details><summary>2. 当 Φ=2π 时，为什么强度是 0？</summary><div class="ans">Φ=2π 时圆弧恰好闭合一整圈，起点 P 和终点 Q 重合，弦长 A=0；光强 ∝ A²，所以 I=0。这就是第一极小 a sinθ=λ。</div></details>
+  <details><summary>3. 次极大为什么“弦反向”/“相位反转 π”？</summary><div class="ans">β≈4.493 时 sinβ 为负，A=2R sinβ<0；在复平面上弦从 P 指向负实轴，和中央极大时方向相反。但强度只看 |A|²，所以仍有约 0.047 I₀。负号不是负强度。</div></details>
+  <details><summary>4. 为什么 N 增大时，折线会“变成”圆弧？</summary><div class="ans">总弧长 A₀ 固定，N 段每段 A₀/N；相邻转角 Δφ=Φ/N。N 越大，每段越短、转角越小，相邻小矢量方向几乎连续，首尾相连的折线就逼近半径 R=A₀/Φ 的圆弧。</div></details>
+  <details><summary>5. 为什么弧长总是 A₀，而不是“强度”？</summary><div class="ans">弧长是相量轨迹的长度，是每个子波振幅的累加，等于 N·(A₀/N)=A₀。光强是合振幅的平方，不是弧长；弧长恒定，但弦长随 Φ 变化，所以强度变化。</div></details>
+</section>
+
+<section class="card" style="margin-top:12px">
+  <h2>常见误区</h2>
+  <div class="warn"><b>误区 1：</b>把圆弧当成空间的波前。这里是复振幅平面里的“相量轨迹”；真实的波前不是这个圆弧。</div>
+  <div class="warn"><b>误区 2：</b>把弦长当成弧长。弧长恒为 A₀；弦长 A 是首尾连线，可以变小、变负。</div>
+  <div class="warn"><b>误区 3：</b>把 β 当成 Φ。β=Φ/2 是半角；第一极小是 β=π、Φ=2π。</div>
+  <div class="warn"><b>误区 4：</b>有限 N 就是连续极限。N=16 是折线；N→∞ 才是严格圆弧；用 A_N 和 A 对照看收敛。</div>
+  <div class="warn"><b>误区 5：</b>把 I 当成 A。I ∝ A²；A 为负时 I 仍为正；极小是 A=0。</div>
+  <div class="warn"><b>误区 6：</b>说“次极大在 Φ=π/2”。不是。中央到第一极小之间没有次极大；第一极小在 Φ=2π，次极大在 Φ≈8.986。</div>
+</section>
+
+<footer>
+  单缝衍射相量图 · 单文件离线版。公式采用对称相位坐标：Φ=2πa sinθ/λ，β=Φ/2，A₀ 为总弧长/归一化合振幅；本页只做标量衍射教学，不含偏振、斜入射和有限缝厚修正。
+</footer>
+</div>
+<script>
+(function(){
+'use strict';
+var TAU=2*Math.PI, PI=Math.PI;
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+var S={theta:10,ratio:3,N:16,Ninf:false,showVectors:true,showArc:true,showRadii:true,showAngles:true,showZoom:true,showRuler:true,playing:false};
+var A0=1;
+var theme='dark';
+var pal=null;
+var viewXMax=4.5;
+var viewPlot={l:38,r:14,t:14,b:28};
+var animStart=0,animId=null;
+var THEMES={
+ dark:{bg:'#0A0F16',panel:'#0E1520',grid:'#1B2635',line:'#253348',text:'#E8F1FF',dim:'#8A9BB0',cyan:'#45D0FF',orange:'#FF7A45',magenta:'#FF4FA3',green:'#7CFFB2',yellow:'#F3C969',bad:'#FF5C5C',ok:'#7CFFB2'},
+ light:{bg:'#F4F7FB',panel:'#FFFFFF',grid:'#E4ECF5',line:'#D7E2EF',text:'#122033',dim:'#526579',cyan:'#087FA8',orange:'#C34A12',magenta:'#B32469',green:'#0F7A4A',yellow:'#8A5A00',bad:'#B42318',ok:'#0F7A4A'}
+};
+function fmt(x,n){n=(n==null?3:n);if(!isFinite(x))return '∞';if(Math.abs(x)<0.0005)x=0;return Number(x).toFixed(n);}
+function fmtSigned(x,n){var s=fmt(x,n);return x>0.0005?'+'+s:s;}
+function fit(cv){
+ var r=cv.getBoundingClientRect();
+ var d=Math.min(window.devicePixelRatio||1,2);
+ cv.width=Math.max(240,Math.round(r.width*d));
+ cv.height=Math.max(160,Math.round(r.height*d));
+ var ctx=cv.getContext('2d');
+ ctx.setTransform(d,0,0,d,0,0);
+ return {ctx:ctx,w:r.width,h:r.height};
+}
+function label(ctx,x,y,text,color,align,size){
+ ctx.save();
+ ctx.font=(size||11)+'px "JetBrains Mono",ui-monospace,Consolas,monospace';
+ ctx.textAlign=align||'left';ctx.textBaseline='middle';
+ ctx.lineWidth=4;ctx.strokeStyle=pal.bg;ctx.strokeText(text,x,y);
+ ctx.fillStyle=color||pal.text;ctx.fillText(text,x,y);
+ ctx.restore();
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+ ctx.save();ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width||1;ctx.setLineDash(dash||[]);ctx.stroke();ctx.restore();
+}
+function arrow(ctx,x1,y1,x2,y2,color,width,dash){
+ var ang=Math.atan2(y2-y1,x2-x1),head=7;
+ ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width||1.5;ctx.setLineDash(dash||[]);
+ ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
+ ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-head*Math.cos(ang-0.38),y2-head*Math.sin(ang-0.38));ctx.lineTo(x2-head*Math.cos(ang+0.38),y2-head*Math.sin(ang+0.38));ctx.closePath();ctx.fill();ctx.restore();
+}
+function grid(ctx,w,h){
+ ctx.save();ctx.strokeStyle=pal.grid;ctx.lineWidth=.6;
+ for(var x=0;x<=w;x+=32){ctx.beginPath();ctx.moveTo(x+.5,0);ctx.lineTo(x+.5,h);ctx.stroke();}
+ for(var y=0;y<=h;y+=32){ctx.beginPath();ctx.moveTo(0,y+.5);ctx.lineTo(w,y+.5);ctx.stroke();}
+ ctx.restore();
+}
+function calc(){
+ var th=S.theta*PI/180;
+ var Phi=TAU*S.ratio*Math.sin(th);
+ var beta=Phi/2;
+ var A=Math.abs(beta)<1e-9?1:Math.sin(beta)/beta;
+ var I=A*A;
+ var R=Math.abs(Phi)<1e-9?Infinity:A0/Phi;
+ var AN;
+ if(S.Ninf){AN=A;}else{AN=Math.abs(beta)<1e-9?1:Math.sin(beta)/(S.N*Math.sin(beta/S.N));}
+ return {theta:S.theta,ratio:S.ratio,N:S.N,Ninf:S.Ninf,Phi:Phi,beta:beta,A:A,I:I,R:R,AN:AN,IN:AN*AN,dphi:S.Ninf?0:Phi/S.N};
+}
+function drawPhasor(c){
+ var cv=$('#phasor');if(!cv)return;
+ var f=fit(cv),ctx=f.ctx,w=f.w,h=f.h;
+ ctx.clearRect(0,0,w,h);
+ ctx.fillStyle=pal.bg;ctx.fillRect(0,0,w,h);
+ grid(ctx,w,h);
+ var Phi=c.Phi,beta=c.beta,A=c.A,AN=c.AN;
+ // build continuous arc points (normalized A0=1)
+ var arc=[];
+ if(Math.abs(Phi)<1e-5){arc=[{x:0,y:0},{x:1,y:0}];}
+ else{
+  var R=1/Phi;
+  var n=Math.min(1600,Math.max(120,Math.round(160*Math.abs(Phi)/TAU)+120));
+  for(var i=0;i<=n;i++){
+   var ph=-beta+2*beta*i/n;
+   arc.push({x:R*(Math.sin(ph)+Math.sin(beta)),y:R*(Math.cos(beta)-Math.cos(ph))});
+  }
+ }
+ // discrete polyline
+ var poly=null;
+ if(!S.Ninf){
+  var N=Math.max(3,Math.round(S.N));
+  var dphi=Phi/N,len=1/N;
+  var x=0,y=0;poly=[{x:0,y:0}];
+  for(var j=0;j<N;j++){
+   var a=-beta+(j+.5)*dphi;
+   x+=len*Math.cos(a);y+=len*Math.sin(a);
+   poly.push({x:x,y:y});
+  }
+ }
+ // bbox
+ var pts=arc.slice();pts.push({x:A,y:0});
+ if(poly){for(var k=0;k<poly.length;k++)pts.push(poly[k]);}
+ var minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+ pts.forEach(function(p){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);});
+ var dx=Math.max(maxX-minX,1e-6),dy=Math.max(maxY-minY,1e-6);
+ var padL=34,padR=34,padT=34,padB=42;
+ var sc=Math.min((w-padL-padR)/dx,(h-padT-padB)/dy);
+ if(!isFinite(sc)||sc<=0)sc=1;
+ var ox=(w-(maxX-minX)*sc)/2-minX*sc;
+ var oy=(h-(maxY-minY)*sc)/2+maxY*sc;
+ function M(p){return {x:ox+p.x*sc,y:oy-p.y*sc};}
+ var P=M({x:0,y:0}),Q=M({x:A,y:0});
+ // axes-ish
+ label(ctx,10,12,'复振幅平面','#8A9BB0');
+ // continuous arc
+ if(S.showArc){
+  ctx.save();ctx.beginPath();arc.forEach(function(p,i){var q=M(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});
+  ctx.strokeStyle=pal.cyan;ctx.lineWidth=2.2;ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;ctx.restore();
+ }
+ // discrete vectors
+ if(S.showVectors&&poly&&!S.Ninf){
+  ctx.save();ctx.beginPath();poly.forEach(function(p,i){var q=M(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});
+  ctx.strokeStyle=pal.cyan;ctx.lineWidth=1.4;ctx.globalAlpha=.9;ctx.stroke();ctx.globalAlpha=1;ctx.restore();
+  // small arrowheads at selected segments? endpoints only
+  var qn=M({x:AN,y:0});
+  ctx.beginPath();ctx.arc(qn.x,qn.y,3,0,TAU);ctx.fillStyle=pal.green;ctx.fill();
+  label(ctx,qn.x+5,qn.y-9,'Q_N','#7CFFB2');
+ }
+ // chord
+ if(Math.abs(A)>0.004){
+  var dash=A<0?[6,4]:[];
+  arrow(ctx,P.x,P.y,Q.x,Q.y,A<0?pal.orange:pal.orange,3,dash);
+  var mid={x:(P.x+Q.x)/2,y:(P.y+Q.y)/2};
+  label(ctx,mid.x,mid.y-12,'A='+fmtSigned(A,3)+' A₀',pal.orange,'center');
+ }else{
+  label(ctx,P.x+8,P.y-12,'A≈0（闭合）',pal.orange);
+ }
+ // radii and angles
+ var canR=!S.Ninf?true:(S.showRadii);
+ var R=1/Phi;
+ var O=null;
+ if(S.showRadii&&Math.abs(Phi)>0.15&&R<8){
+  O={x:R*Math.sin(beta),y:R*Math.cos(beta)};
+  var OM=M(O);
+  if(OM.x>-60&&OM.x<w+60&&OM.y>-60&&OM.y<h+60){
+   line(ctx,OM.x,OM.y,P.x,P.y,pal.dim,1,[4,4]);
+   if(Math.abs(A)>0.004){line(ctx,OM.x,OM.y,Q.x,Q.y,pal.dim,1,[4,4]);}
+   label(ctx,OM.x+4,OM.y+12,'O','#8A9BB0');
+   label(ctx,(OM.x+P.x)/2+6,(OM.y+P.y)/2-6,'R','#8A9BB0');
+   if(S.showAngles&&Math.abs(A)>0.02){
+    var aP=Math.atan2(P.y-OM.y,P.x-OM.x);
+    var aQ=Math.atan2(Q.y-OM.y,Q.x-OM.x);
+    var aM=Math.atan2((P.y+Q.y)/2-OM.y,(P.x+Q.x)/2-OM.x);
+    var rr=Math.min(34,Math.max(16,Math.min(w,h)*.09));
+    // beta arc between P and M
+    ctx.save();ctx.beginPath();ctx.arc(OM.x,OM.y,rr,Math.min(aP,aM),Math.max(aP,aM));ctx.strokeStyle=pal.yellow;ctx.lineWidth=1;ctx.stroke();ctx.restore();
+    label(ctx,OM.x+Math.cos((aP+aM)/2)*(rr+10),OM.y+Math.sin((aP+aM)/2)*(rr+10),'β',pal.yellow,'center');
+    if(Math.abs(aQ-aP)<PI*1.6){ctx.save();ctx.beginPath();ctx.arc(OM.x,OM.y,rr+8,Math.min(aP,aQ),Math.max(aP,aQ));ctx.strokeStyle=pal.cyan;ctx.lineWidth=1;ctx.stroke();ctx.restore();label(ctx,OM.x+Math.cos((aP+aQ)/2)*(rr+20),OM.y+Math.sin((aP+aQ)/2)*(rr+20),'Φ',pal.cyan,'center');}
+   }
+  }
+ }else if(S.showRadii){
+  label(ctx,w-10,18,'R→A₀/Φ（此区不画圆心）',pal.dim,'right',10);
+ }
+ // P Q labels
+ label(ctx,P.x-8,P.y+14,'P','#8A9BB0');
+ label(ctx,Q.x+(A<0?-6:6),Q.y+14,'Q','#8A9BB0');
+ // arc midpoint label
+ if(S.showArc&&Math.abs(Phi)>0.15){
+  var midArc=M({x:(()=>{var ph=0;return R*(Math.sin(ph)+Math.sin(beta));})(),y:(()=>{var ph=0;return R*(Math.cos(beta)-Math.cos(ph));})()});
+  label(ctx,midArc.x,midArc.y+18,'弧长=A₀',pal.cyan,'center',10);
+ }
+ // multi-loop note
+ if(Phi>TAU+0.02){
+  var m=Math.floor(Phi/TAU),rem=Phi-TAU*m;
+  label(ctx,10,h-10,'绕行 '+m+' 圈，余角 '+fmt(rem,2)+' rad','#8A9BB0');
+ }
+ // A<0
+ if(A<-0.004){label(ctx,w-10,36,'A<0：相位反转 π','#FF7A45','right');}
+ // near zero
+ if(Math.abs(Phi)<0.15){label(ctx,w-10,36,'Φ≈0：R→∞，直线','#8A9BB0','right',10);}
+ // inset
+ if(S.showZoom){
+  var bw=Math.min(156,w*0.43),bh=82,bx=w-bw-8,by=8;
+  ctx.save();ctx.fillStyle=pal.panel;ctx.strokeStyle=pal.line;ctx.lineWidth=1;ctx.fillRect(bx,by,bw,bh);ctx.strokeRect(bx,by,bw,bh);
+  label(ctx,bx+7,by+12,'局部放大','#8A9BB0','left',9);
+  if(S.Ninf){label(ctx,bx+7,by+34,'N→∞：Δφ→0','#45D0FF','left',10);label(ctx,bx+7,by+50,'折线→圆弧','#8A9BB0','left',10);}
+  else{
+   var dphi=c.dphi;var showAng=Math.min(0.55,Math.max(0.12,Math.abs(dphi)));
+   var vx=bx+18,vy=by+60,vl=36;
+   arrow(ctx,vx,vy,vx+vl,vy,pal.cyan,1.5);
+   arrow(ctx,vx+vl,vy,vx+vl+vl*Math.cos(-showAng),vy+vl*Math.sin(-showAng),pal.cyan,1.5);
+   label(ctx,bx+7,by+34,'Δφ='+fmt(Math.abs(dphi),2)+' rad','#F3C969','left',10);
+   label(ctx,bx+7,by+48,'每段 A₀/N','#8A9BB0','left',9);
+  }
+  ctx.restore();
+ }
+}
+function drawGeometry(c){
+ var cv=$('#geometry');if(!cv)return;
+ var f=fit(cv),ctx=f.ctx,w=f.w,h=f.h;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle=pal.bg;ctx.fillRect(0,0,w,h);grid(ctx,w,h);
+ var x0=Math.max(46,w*.22),yT=h*.18,slitH=Math.min(h*.58,150),yB=yT+slitH;
+ var th=c.theta*PI/180,dir={x:Math.cos(th),y:-Math.sin(th)},nor={x:Math.sin(th),y:Math.cos(th)};
+ // slit subbands
+ var nShow=Math.min(10,Math.max(3,Math.round(c.N)));
+ ctx.save();
+ for(var j=0;j<nShow;j++){var ya=yT+slitH*j/nShow,yb=yT+slitH*(j+1)/nShow;ctx.fillStyle=j%2?pal.panel2:pal.line;ctx.fillRect(x0-3,ya,8,yb-ya);}
+ ctx.strokeStyle=pal.text;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0-4,yT);ctx.lineTo(x0-4,yB);ctx.stroke();
+ ctx.restore();
+ label(ctx,x0+10,yT-8,'a = '+fmt(c.ratio,2)+' λ',pal.text,'left',11);
+ label(ctx,x0+10,yB+14,'N='+(c.Ninf?'∞':c.N)+' 条子带','#8A9BB0','left',9);
+ // rays
+ var L=w*.58;
+ var T={x:x0,y:yT},B={x:x0,y:yB};
+ function ray(p){var e={x:p.x+dir.x*L,y:p.y+dir.y*L};line(ctx,p.x,p.y,e.x,e.y,pal.dim,1.4);return e;}
+ var Te=ray(T),Be=ray(B);
+ // angle arc at top
+ ctx.save();ctx.beginPath();ctx.arc(T.x,T.y,26,0,-th,true);ctx.strokeStyle=pal.yellow;ctx.lineWidth=1.2;ctx.stroke();ctx.restore();
+ label(ctx,T.x+38,T.y+18,'θ','#F3C969');
+ // path difference: wavefront through T intersects bottom ray
+ var delta=slitH*Math.sin(th);
+ var F={x:B.x+dir.x*delta,y:B.y+dir.y*delta};
+ if(delta>1){
+  line(ctx,T.x,T.y,F.x,F.y,pal.dim,1,[4,4]);
+  line(ctx,B.x,B.y,F.x,F.y,pal.orange,2.5);
+  label(ctx,(B.x+F.x)/2+8,(B.y+F.y)/2+12,'Δ=a sinθ','#FF7A45','left',10);
+ }
+ // lambda marker on top ray
+ var p1={x:T.x+dir.x*L*.55,y:T.y+dir.y*L*.55};
+ var p2={x:p1.x+dir.x*24,y:p1.y+dir.y*24};
+ line(ctx,p1.x,p1.y,p2.x,p2.y,pal.green,2);
+ label(ctx,p2.x+6,p2.y-5,'λ','#7CFFB2','left',10);
+ label(ctx,10,12,'缝上不同高度 → 不同光程','#8A9BB0','left',10);
+}
+function drawIntensity(c){
+ var cv=$('#intensity');if(!cv)return;
+ var f=fit(cv),ctx=f.ctx,w=f.w,h=f.h;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle=pal.bg;ctx.fillRect(0,0,w,h);grid(ctx,w,h);
+ var u=c.beta/PI;
+ var xMax=Math.max(4.5,u*1.06);viewXMax=xMax;
+ var l=viewPlot.l,r=viewPlot.r,t=viewPlot.t,b=viewPlot.b;
+ var pw=w-l-r,ph=h-t-b;
+ function X(x){return l+(x/xMax)*pw;}
+ function Y(y){return t+(1-Math.max(0,Math.min(1,y)))*ph;}
+ // axes
+ ctx.save();ctx.strokeStyle=pal.dim;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(l,t+ph);ctx.lineTo(w-r,t+ph);ctx.moveTo(l,t);ctx.lineTo(l,t+ph);ctx.stroke();ctx.restore();
+ // ticks
+ for(var m=0;m<=Math.floor(xMax);m++){var xx=X(m);line(ctx,xx,t+ph,xx,t+ph+4,pal.dim,1);label(ctx,xx,t+ph+13,String(m),'#8A9BB0','center',9);}
+ label(ctx,w-r,t+ph+26,'β/π','#8A9BB0','right',9);
+ label(ctx,8,t+2,'I/I₀','#8A9BB0','left',9);
+ // curve
+ ctx.save();ctx.beginPath();var n=600;
+ for(var i=0;i<=n;i++){var xx=xMax*i/n;var y=Math.pow(Math.sin(PI*xx)/(PI*xx||1),2);var px=X(xx),py=Y(y);i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+ ctx.strokeStyle=pal.magenta;ctx.lineWidth=2.2;ctx.stroke();ctx.restore();
+ // marks
+ var marks=[{x:0,t:'1'},{x:1,t:'0'},{x:1.4303,t:'0.047'},{x:2,t:'0'},{x:3,t:'0'},{x:4,t:'0'}];
+ marks.forEach(function(mk){if(mk.x<=xMax){var px=X(mk.x);var yy=Y(mk.x===1.4303?0.0472:0);ctx.beginPath();ctx.arc(px,yy,2.5,0,TAU);ctx.fillStyle=pal.dim;ctx.fill();label(ctx,px,yy-10,mk.t,'#8A9BB0','center',8);}});
+ label(ctx,X(1.4303),Y(0.0472)+18,'次极大','#8A9BB0','center',8);
+ // current
+ var uc=Math.min(xMax,Math.max(0,u));var px=X(uc),py=Y(c.I);
+ line(ctx,px,t,px,t+ph,pal.cyan,1.4,[4,4]);
+ ctx.beginPath();ctx.arc(px,py,4.5,0,TAU);ctx.fillStyle=pal.magenta;ctx.fill();
+ label(ctx,px+7,Math.max(t+12,py-10),'I/I₀='+fmt(c.I,4),'#FF4FA3','left',10);
+}
+function drawRuler(c){
+ var cv=$('#ruler');if(!cv)return;
+ var wrap=cv.parentElement;
+ if(!S.showRuler){wrap.style.display='none';return;}
+ wrap.style.display='block';
+ var f=fit(cv),ctx=f.ctx,w=f.w,h=f.h;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle=pal.bg;ctx.fillRect(0,0,w,h);
+ var l=30,r=30,y=h/2+4;
+ line(ctx,l,y,w-r,y,pal.line,1);
+ var beta=c.beta;
+ var count=Math.min(20,Math.max(4,c.Ninf?8:Math.round(c.N)));
+ for(var i=0;i<=count;i++){
+  var frac=i/count;var xx=l+(w-l-r)*frac;var major=(i===0||i===count);
+  line(ctx,xx,y-3,xx,y+(major?10:5),major?pal.cyan:pal.line2,1);
+ }
+ label(ctx,l,y+22,'-β','#8A9BB0','center',9);
+ label(ctx,w/2,y+22,'0','#8A9BB0','center',9);
+ label(ctx,w-r,y+22,'+β','#8A9BB0','center',9);
+ label(ctx,l,y-12,'相位标尺：总跨度 Φ='+fmt(c.Phi,2)+' rad','#8A9BB0','left',9);
+ if(c.Ninf){label(ctx,w-r,y-12,'Δφ→0','#45D0FF','right',9);}
+ else{label(ctx,w-r,y-12,'Δφ='+fmt(c.dphi*180/PI,2)+'°','#45D0FF','right',9);}
+}
+function updateReadouts(c){
+ var q=function(id){return document.getElementById(id);};
+ q('thetaOut').textContent=fmt(c.theta,1)+'°';
+ q('ratioOut').textContent=fmt(c.ratio,2);
+ q('nOut').textContent=c.Ninf?'∞':String(c.N);
+ q('roPhi').textContent=Math.abs(c.Phi)<1e-4?'0':fmt(c.Phi/PI,2)+' π';
+ q('roBeta').textContent=Math.abs(c.beta)<1e-4?'0':fmt(c.beta/PI,2)+' π';
+ var R=Math.abs(c.Phi)<1e-5?Infinity:1/c.Phi;
+ q('roR').textContent=!isFinite(R)?'∞':(R>999?'≈∞':fmt(R,2)+' A₀');
+ q('roA').textContent=fmtSigned(c.A,3);
+ q('roAN').textContent=c.Ninf?'= A':fmtSigned(c.AN,3);
+ q('roI').textContent=fmt(c.I,4);
+ q('roDphi').textContent=c.Ninf?'0':fmt(c.dphi*180/PI,2)+'°';
+ q('roN').textContent=c.Ninf?'∞':String(c.N);
+ var ba=Math.min(1,Math.abs(c.A)),bi=Math.min(1,c.I);
+ q('barA').style.width=(ba*100)+'%';
+ q('barI').style.width=(bi*100)+'%';
+ q('barAVal').textContent=fmtSigned(c.A,3);
+ q('barIVal').textContent=fmt(c.I,4);
+ q('theta').value=c.theta;
+ q('ratio').value=c.ratio;
+ q('n').value=c.N;
+}
+function updateNarrative(c){
+ var s='';
+ var eps=0.02;
+ if(Math.abs(c.Phi)<eps){
+  s='θ≈0：所有子波同相，相量排成一条直线；弧长=A₀，弦=A₀，所以 I=I₀。此时 R=A₀/Φ→∞。';
+ }else{
+  if(Math.abs(c.Phi-TAU)<0.07)s='Φ≈2π：圆弧恰好闭合一整圈，P 与 Q 重合；弦 A≈0，这就是第一极小 a sinθ=λ。';
+  else if(Math.abs(c.Phi-8.9868189)<0.18)s='Φ≈8.986：这是第一级次极大；弦为负，方向反向（相位反转 π），但 I∝A² 仍为正，约 0.047 I₀。';
+  else if(Math.abs(c.Phi-PI)<0.12)s='Φ≈π：圆弧是半圆；弦=A₀·2/π≈0.637A₀，I/I₀≈0.405。';
+  else s='圆弧在复平面里转过总角 Φ；弦长 A=A₀·sinβ/β。';
+  if(c.A<-0.004)s+=' A<0：弦指向负实轴，这是“相位反转 π”，不是负强度。';
+  if(c.Phi>TAU+0.03){var m=Math.floor(c.Phi/TAU);s+=' 圆弧已经绕行 '+m+' 圈，余角 '+fmt(c.Phi-TAU*m,2)+' rad。';}
+ }
+ s+=' 弧长恒为 A₀：R=A₀/Φ，A=2R sinβ。';
+ s+=' '+(c.Ninf?'N→∞：折线趋于连续圆弧。':'N='+c.N+'：A_N/A₀='+fmtSigned(c.AN,3)+'，与连续极限 '+fmtSigned(c.A,3)+' 对照。');
+ document.getElementById('nowText').textContent=s;
+}
+function markPreset(c){
+ $$('.preset').forEach(function(b){b.classList.toggle('on',Math.abs(c.Phi-(+b.dataset.phi))<0.08);});
+}
+function render(){
+ var c=calc();
+ updateReadouts(c);
+ drawPhasor(c);
+ drawGeometry(c);
+ drawIntensity(c);
+ drawRuler(c);
+ updateNarrative(c);
+ markPreset(c);
+}
+function stopAnim(){
+ if(S.playing){S.playing=false;if(animId)cancelAnimationFrame(animId);animId=null;}
+ var b=$('#playBtn');if(b)b.textContent='▶ 自动扫描 θ';
+}
+function tick(ts){
+ if(!S.playing)return;
+ if(!animStart)animStart=ts;
+ var sec=(ts-animStart)/1000;
+ S.theta=30-30*Math.cos(sec*.72);
+ S.Ninf=S.Ninf;
+ render();
+ animId=requestAnimationFrame(tick);
+}
+function applyTheme(t){
+ theme=(t==='light')?'light':'dark';
+ document.documentElement.dataset.theme=theme;
+ pal=THEMES[theme];
+ var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',theme==='light'?'#F4F7FB':'#0A0F16');
+ try{localStorage.setItem('slit_phasor_theme',theme);}catch(e){}
+ render();
+}
+function setPhi(phi){
+ S.ratio=3;
+ var sn=phi/(TAU*S.ratio);
+ sn=Math.max(0,Math.min(1,sn));
+ S.theta=Math.asin(sn)*180/PI;
+ S.playing=false;if(animId)cancelAnimationFrame(animId);animId=null;
+ var b=$('#playBtn');if(b)b.textContent='▶ 自动扫描 θ';
+ render();
+}
+function setFromPointer(clientX){
+ var cv=$('#intensity');var r=cv.getBoundingClientRect();
+ var l=viewPlot.l,rr=viewPlot.r;
+ var u=(clientX-r.left-l)/(r.width-l-rr)*viewXMax;
+ u=Math.max(0,Math.min(viewXMax,u));
+ var s=Math.max(0,Math.min(1,u/S.ratio));
+ S.theta=Math.asin(s)*180/PI;
+ stopAnim();
+ render();
+}
+function bind(){
+ var theta=$('#theta'),ratio=$('#ratio'),n=$('#n');
+ theta.addEventListener('input',function(){S.theta=+theta.value;stopAnim();render();});
+ ratio.addEventListener('input',function(){S.ratio=+ratio.value;stopAnim();render();});
+ n.addEventListener('input',function(){S.N=Math.round(+n.value);S.Ninf=false;$('#infBtn').classList.remove('on');stopAnim();render();});
+ $('#infBtn').addEventListener('click',function(){S.Ninf=!S.Ninf;this.classList.toggle('on',S.Ninf);stopAnim();render();});
+ $('#playBtn').addEventListener('click',function(){
+  S.playing=!S.playing;
+  if(S.playing){animStart=0;this.textContent='⏸ 暂停';animId=requestAnimationFrame(tick);}
+  else{stopAnim();}
+ });
+ $('#resetBtn').addEventListener('click',function(){
+  S.theta=10;S.ratio=3;S.N=16;S.Ninf=false;S.playing=false;
+  ['showVectors','showArc','showRadii','showAngles','showZoom','showRuler'].forEach(function(id){S[id]=true;var el=$('#'+id);if(el)el.checked=true;});
+  $('#infBtn').classList.remove('on');
+  stopAnim();render();
+ });
+ $$('.preset').forEach(function(b){b.addEventListener('click',function(){setPhi(+b.dataset.phi);});});
+ $$('.toggles input').forEach(function(inp){inp.addEventListener('change',function(){S[inp.id]=inp.checked;render();});});
+ // theme
+ var saved='dark';try{saved=localStorage.getItem('slit_phasor_theme')||'dark';}catch(e){}
+ applyTheme(saved);
+ $('#themeBtn').addEventListener('click',function(){applyTheme(theme==='dark'?'light':'dark');});
+ // intensity drag
+ var ic=$('#intensity');
+ ic.style.touchAction='none';
+ var drag=false;
+ ic.addEventListener('pointerdown',function(e){drag=true;try{ic.setPointerCapture(e.pointerId);}catch(x){}setFromPointer(e.clientX);e.preventDefault();});
+ ic.addEventListener('pointermove',function(e){if(drag){setFromPointer(e.clientX);e.preventDefault();}});
+ ic.addEventListener('pointerup',function(e){drag=false;try{ic.releasePointerCapture(e.pointerId);}catch(x){}});
+ ic.addEventListener('pointercancel',function(){drag=false;});
+ // initial
+ render();
+ window.addEventListener('resize',function(){clearTimeout(window.__slitResize);window.__slitResize=setTimeout(render,120);});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
+})();
+</script>
+</body>
+</html>
