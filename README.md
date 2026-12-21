@@ -1,2 +1,8 @@
-# optics-phasor
-Single-slit diffraction phasor arc-chord visual bench (mobile, single HTML)
+# 单缝衍射相量图 · 相量圆弧—弦长联动仪
+
+一个手机优先、单文件离线的可视化教学页：单缝衍射的相量圆弧—弦长联动。
+
+- 打开 `index.html` 即可；无外部依赖。
+- 顶部“下载 HTML”会把当前页面存成 `单缝衍射相量图.html`。
+- 交互：θ、a/λ、N 滑杆；5 个关键状态；N→∞；自动扫描；强度曲线拖动；亮/暗主题。
+- 测试：Φ=0 → A/A0=1, I/I0=1；Φ=π → 2/π, 0.405；Φ=2π → 0；Φ≈8.986 → −0.217, 0.0472。
