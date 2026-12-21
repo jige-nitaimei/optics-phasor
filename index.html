@@ -43,7 +43,7 @@ button{touch-action:manipulation}
 .card b{color:var(--text)}
 .card .formula{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--cyan);font-size:12px}
 .controls{margin-bottom:12px}
-.controls-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+.controls-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}
 .slider{display:block;min-width:0}
 .slider .lab{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--dim);margin-bottom:1px}
 .slider output{font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--text);font-weight:700}
@@ -100,6 +100,7 @@ table.special td{font-family:"JetBrains Mono",ui-monospace,monospace;color:var(-
 .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:10px;color:var(--dim);margin-top:4px}
 .legend i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:3px}
 footer{font-size:10px;color:var(--dim);line-height:1.8;margin-top:14px;padding:0 4px}
+@media(max-width:1100px){.controls-top{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:980px){.main-grid{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){
   .app{padding:8px 8px 28px}.top{padding:2px 2px 8px}.top h1{font-size:20px}
@@ -113,6 +114,30 @@ footer{font-size:10px;color:var(--dim);line-height:1.8;margin-top:14px;padding:0
 }
 @media(max-width:390px){.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.top h1{font-size:18px}}
 .phasor-card .ruler-wrap canvas{height:66px;min-height:0}
+
+.guide-card{margin-top:12px}
+.guide-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin:4px 0 6px}
+.guide-step{font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--yellow);font-size:12px}
+.guide-btns{display:flex;flex-wrap:wrap;gap:5px}
+.guide-text{font-size:13px;line-height:1.85;color:var(--text);border-left:3px solid var(--cyan);background:var(--panel2);padding:8px 11px;border-radius:0 5px 5px 0;min-height:58px}
+.guide-text b{color:var(--cyan)}
+.guide-dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.gdot{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--dim);font-size:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.gdot.on{border-color:var(--green);color:var(--green);background:rgba(124,255,178,.1)}
+.zone-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:10px}
+.zone-grid canvas{display:block;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin:4px 0}
+#zoneGeo{height:250px}
+#zonePhasor{height:330px}
+.zone-controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:6px 0}
+.zone-controls .slider{min-width:190px;flex:1 1 220px}
+.zcheck{font-size:11px;color:var(--dim);display:inline-flex;align-items:center;gap:4px;min-height:34px;cursor:pointer}
+.zone-readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0}
+.zone-readout .zr{border:1px solid var(--line);background:var(--panel2);border-radius:5px;padding:4px 7px}
+.zone-readout .zr span{display:block;font-size:9px;color:var(--dim)}
+.zone-readout .zr b{display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:var(--text)}
+.zone-readout .zr.orange b{color:var(--orange)}
+.zone-readout .zr.green b{color:var(--green)}
+@media(max-width:760px){.zone-grid{grid-template-columns:1fr}.zone-readout{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -133,7 +158,8 @@ footer{font-size:10px;color:var(--dim);line-height:1.8;margin-top:14px;padding:0
 <section class="card controls" aria-label="控制台">
   <div class="controls-top">
     <label class="slider"><div class="lab"><span>衍射角 θ</span><output id="thetaOut">10.0°</output></div><input id="theta" type="range" min="0" max="60" step="0.1" value="10"></label>
-    <label class="slider"><div class="lab"><span>缝宽 / 波长 a/λ</span><output id="ratioOut">3.0</output></div><input id="ratio" type="range" min="1" max="5" step="0.05" value="3"></label>
+    <label class="slider"><div class="lab"><span>缝宽 a / μm</span><output id="aOut">1.65</output></div><input id="a" type="range" min="0.5" max="3" step="0.01" value="1.65"></label>
+    <label class="slider"><div class="lab"><span>波长 λ / nm</span><output id="lamOut">550</output></div><input id="lam" type="range" min="450" max="650" step="5" value="550"></label>
     <label class="slider"><div class="lab"><span>子波数 N</span><output id="nOut">16</output></div><input id="n" type="range" min="3" max="256" step="1" value="16"></label>
   </div>
   <div class="presets" aria-label="关键状态预设">
@@ -170,6 +196,7 @@ footer{font-size:10px;color:var(--dim);line-height:1.8;margin-top:14px;padding:0
       <div class="ro orange"><span>弦长 A / A₀</span><b id="roA">—</b></div>
       <div class="ro"><span>有限 N 的 A_N / A₀</span><b id="roAN">—</b></div>
       <div class="ro magenta"><span>强度 I / I₀</span><b id="roI">—</b></div>
+      <div class="ro"><span>缝宽/波长 a/λ</span><b id="roRatio">—</b></div>
       <div class="ro"><span>相邻相位差 Δφ</span><b id="roDphi">—</b></div>
       <div class="ro green"><span>子波数 N</span><b id="roN">—</b></div>
     </div>
@@ -194,6 +221,42 @@ footer{font-size:10px;color:var(--dim);line-height:1.8;margin-top:14px;padding:0
     </section>
   </div>
 </main>
+
+<section class="card guide-card" id="guide">
+  <h2>8 步理解动画：从子波到强度</h2>
+  <div class="guide-head">
+    <span class="guide-step" id="guideStep">1 / 8</span>
+    <div class="guide-btns">
+      <button class="btn" id="guidePrev" type="button">← 上一步</button>
+      <button class="btn primary" id="guidePlay" type="button">▶ 播放 8 步</button>
+      <button class="btn" id="guideNext" type="button">下一步 →</button>
+    </div>
+  </div>
+  <div class="guide-text" id="guideText"></div>
+  <div class="guide-dots" id="guideDots"></div>
+</section>
+
+<section class="card zone-card" id="zoneSection">
+  <h2>补充：Fresnel 半波带法（圆孔 / 波带片）</h2>
+  <div class="zone-grid">
+    <div>
+      <canvas id="zoneGeo" aria-label="半波带圆孔示意"></canvas>
+      <p>圆孔按相邻半波带划分：r<sub>m</sub>²≈mλL。相邻带到轴上点的光程差为 λ/2，所以相位差 π。</p>
+    </div>
+    <div>
+      <canvas id="zonePhasor" aria-label="半波带相量螺旋"></canvas>
+      <p>把每个半波带的贡献画成小矢量：相邻带近似反向，首尾相接。连续极限是 Fresnel 型螺旋；本图用缓降半径的示意螺旋展示这一结构。</p>
+    </div>
+  </div>
+  <div class="zone-controls">
+    <label class="slider"><div class="lab"><span>半波带数 N<sub>z</sub></span><output id="zoneNOut">6</output></div><input id="zoneN" type="range" min="1" max="16" step="1" value="6"></label>
+    <label class="zcheck"><input id="zoneOdd" type="checkbox"> 只让奇数带透光（波带片）</label>
+    <label class="zcheck"><input id="zoneSpiral" type="checkbox" checked> 显示连续螺旋</label>
+    <button class="btn" id="zoneReset" type="button">复位</button>
+  </div>
+  <div class="zone-readout" id="zoneReadout"></div>
+  <div class="tip"><b>不要和单缝的 N 混：</b>单缝的 N 是“缝上子波数”；这里的 N<sub>z</sub> 是“半波带数”。单缝相量轨迹是圆弧；半波带相邻矢量近似反相，连续极限是螺旋（示意）。</div>
+</section>
 
 <section class="card narrative" aria-live="polite">
   <h2>现在发生了什么？</h2>
@@ -260,7 +323,7 @@ footer{font-size:10px;color:var(--dim);line-height:1.8;margin-top:14px;padding:0
 var TAU=2*Math.PI, PI=Math.PI;
 var $=function(s){return document.querySelector(s);};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
-var S={theta:10,ratio:3,N:16,Ninf:false,showVectors:true,showArc:true,showRadii:true,showAngles:true,showZoom:true,showRuler:true,playing:false};
+var S={theta:10,a:1.65,lam:550,N:16,Ninf:false,showVectors:true,showArc:true,showRadii:true,showAngles:true,showZoom:true,showRuler:true,playing:false};
 var A0=1;
 var theme='dark';
 var pal=null;
@@ -271,6 +334,7 @@ var THEMES={
  dark:{bg:'#0A0F16',panel:'#0E1520',grid:'#1B2635',line:'#253348',text:'#E8F1FF',dim:'#8A9BB0',cyan:'#45D0FF',orange:'#FF7A45',magenta:'#FF4FA3',green:'#7CFFB2',yellow:'#F3C969',bad:'#FF5C5C',ok:'#7CFFB2'},
  light:{bg:'#F4F7FB',panel:'#FFFFFF',grid:'#E4ECF5',line:'#D7E2EF',text:'#122033',dim:'#526579',cyan:'#087FA8',orange:'#C34A12',magenta:'#B32469',green:'#0F7A4A',yellow:'#8A5A00',bad:'#B42318',ok:'#0F7A4A'}
 };
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function fmt(x,n){n=(n==null?3:n);if(!isFinite(x))return '∞';if(Math.abs(x)<0.0005)x=0;return Number(x).toFixed(n);}
 function fmtSigned(x,n){var s=fmt(x,n);return x>0.0005?'+'+s:s;}
 function fit(cv){
@@ -307,14 +371,15 @@ function grid(ctx,w,h){
 }
 function calc(){
  var th=S.theta*PI/180;
- var Phi=TAU*S.ratio*Math.sin(th);
+ var ratio=S.a*1000/S.lam;
+ var Phi=TAU*ratio*Math.sin(th);
  var beta=Phi/2;
  var A=Math.abs(beta)<1e-9?1:Math.sin(beta)/beta;
  var I=A*A;
  var R=Math.abs(Phi)<1e-9?Infinity:A0/Phi;
  var AN;
  if(S.Ninf){AN=A;}else{AN=Math.abs(beta)<1e-9?1:Math.sin(beta)/(S.N*Math.sin(beta/S.N));}
- return {theta:S.theta,ratio:S.ratio,N:S.N,Ninf:S.Ninf,Phi:Phi,beta:beta,A:A,I:I,R:R,AN:AN,IN:AN*AN,dphi:S.Ninf?0:Phi/S.N};
+ return {theta:S.theta,a:S.a,lam:S.lam,ratio:ratio,N:S.N,Ninf:S.Ninf,Phi:Phi,beta:beta,A:A,I:I,R:R,AN:AN,IN:AN*AN,dphi:S.Ninf?0:Phi/S.N};
 }
 function drawPhasor(c){
  var cv=$('#phasor');if(!cv)return;
@@ -536,7 +601,8 @@ function drawRuler(c){
 function updateReadouts(c){
  var q=function(id){return document.getElementById(id);};
  q('thetaOut').textContent=fmt(c.theta,1)+'°';
- q('ratioOut').textContent=fmt(c.ratio,2);
+ q('aOut').textContent=fmt(c.a,2);
+ q('lamOut').textContent=String(Math.round(c.lam));
  q('nOut').textContent=c.Ninf?'∞':String(c.N);
  q('roPhi').textContent=Math.abs(c.Phi)<1e-4?'0':fmt(c.Phi/PI,2)+' π';
  q('roBeta').textContent=Math.abs(c.beta)<1e-4?'0':fmt(c.beta/PI,2)+' π';
@@ -547,13 +613,15 @@ function updateReadouts(c){
  q('roI').textContent=fmt(c.I,4);
  q('roDphi').textContent=c.Ninf?'0':fmt(c.dphi*180/PI,2)+'°';
  q('roN').textContent=c.Ninf?'∞':String(c.N);
+ q('roRatio').textContent=fmt(c.ratio,2);
  var ba=Math.min(1,Math.abs(c.A)),bi=Math.min(1,c.I);
  q('barA').style.width=(ba*100)+'%';
  q('barI').style.width=(bi*100)+'%';
  q('barAVal').textContent=fmtSigned(c.A,3);
  q('barIVal').textContent=fmt(c.I,4);
  q('theta').value=c.theta;
- q('ratio').value=c.ratio;
+ q('a').value=c.a;
+  q('lam').value=c.lam;
  q('n').value=c.N;
 }
 function updateNarrative(c){
@@ -605,11 +673,12 @@ function applyTheme(t){
  pal=THEMES[theme];
  var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',theme==='light'?'#F4F7FB':'#0A0F16');
  try{localStorage.setItem('slit_phasor_theme',theme);}catch(e){}
- render();
+ render();if(typeof renderZone==='function')renderZone();
 }
 function setPhi(phi){
- S.ratio=3;
- var sn=phi/(TAU*S.ratio);
+ S.a=1.65;S.lam=550;
+ var ratio=S.a*1000/S.lam;
+ var sn=phi/(TAU*ratio);
  sn=Math.max(0,Math.min(1,sn));
  S.theta=Math.asin(sn)*180/PI;
  S.playing=false;if(animId)cancelAnimationFrame(animId);animId=null;
@@ -621,15 +690,132 @@ function setFromPointer(clientX){
  var l=viewPlot.l,rr=viewPlot.r;
  var u=(clientX-r.left-l)/(r.width-l-rr)*viewXMax;
  u=Math.max(0,Math.min(viewXMax,u));
- var s=Math.max(0,Math.min(1,u/S.ratio));
+ var ratio=S.a*1000/S.lam;
+ var s=Math.max(0,Math.min(1,u/ratio));
  S.theta=Math.asin(s)*180/PI;
  stopAnim();
  render();
 }
+var Z={n:6,odd:false,spiral:true};
+var guideIndex=0,guideTimer=null,guidePlaying=false;
+var GUIDE=[
+ {title:'1 · 子波等分',text:'先把缝宽 a 等分成 N 条子带，每条子波振幅 A₀/N。此刻 θ=0，所有子波同相，首尾相接成一条直线。',apply:function(){S.theta=0;S.a=1.65;S.lam=550;S.N=16;S.Ninf=false;S.showVectors=true;S.showArc=false;S.showRadii=false;S.showAngles=false;S.showZoom=true;S.showRuler=false;}},
+ {title:'2 · 引入相位梯度',text:'衍射角 θ 让边缘光程差 Δ=a sinθ，总相位 Φ=2πa sinθ/λ；相邻子波相差 Δφ=Φ/N，方向开始逐步转动。',apply:function(){S.theta=10;S.a=1.65;S.lam=550;S.N=8;S.Ninf=false;S.showVectors=true;S.showArc=false;S.showRadii=false;S.showAngles=false;S.showZoom=true;S.showRuler=false;}},
+ {title:'3 · 首尾相连',text:'保持每段长度 A₀/N，按当前方向一节一节接上去；合成矢量就是最后的首尾连线。',apply:function(){S.theta=12;S.a=1.65;S.lam=550;S.N=8;S.Ninf=false;S.showVectors=true;S.showArc=false;S.showRadii=false;S.showAngles=false;S.showZoom=true;S.showRuler=false;}},
+ {title:'4 · N 越大越像圆弧',text:'N 从 8 增到 128：每段更短、转角更小；等幅等转角的折线越来越贴合同一条圆弧。',apply:function(){S.theta=12;S.a=1.65;S.lam=550;S.N=128;S.Ninf=false;S.showVectors=true;S.showArc=true;S.showRadii=false;S.showAngles=false;S.showZoom=false;S.showRuler=true;}},
+ {title:'5 · 取连续极限',text:'让 N→∞：折线变成圆弧，半径 R=A₀/Φ，弧长恒为 A₀；半径随 Φ 增大而缩短。',apply:function(){S.theta=12;S.a=1.65;S.lam=550;S.N=16;S.Ninf=true;S.showVectors=true;S.showArc=true;S.showRadii=true;S.showAngles=true;S.showZoom=false;S.showRuler=true;}},
+ {title:'6 · 弦长 = 合振幅',text:'连起首尾得弦 PQ：A=2R sinβ=A₀·sincβ。弦是合振幅；注意不是弧长，A₀ 才是弧长。',apply:function(){S.theta=15;S.a=1.65;S.lam=550;S.N=16;S.Ninf=true;S.showVectors=false;S.showArc=true;S.showRadii=true;S.showAngles=true;S.showZoom=false;S.showRuler=true;}},
+ {title:'7 · 弦长平方 = 强度',text:'强度 I∝A²，所以 I/I₀=(sinβ/β)²。看右侧强度曲线：弦变短，强度按平方下降。',apply:function(){S.theta=15;S.a=1.65;S.lam=550;S.N=16;S.Ninf=true;S.showVectors=false;S.showArc=true;S.showRadii=false;S.showAngles=false;S.showZoom=false;S.showRuler=true;}},
+ {title:'8 · 扫 θ：闭合 / 反向 / 次极大',text:'自动扫描 θ：Φ=2π 整圆闭合（第一极小）；再转，弦反向（相位反转 π），出现约 0.047 I₀ 的次极大；Φ=4π 两圈闭合。',apply:function(){S.theta=20;S.a=1.65;S.lam=550;S.N=16;S.Ninf=false;S.showVectors=true;S.showArc=true;S.showRadii=false;S.showAngles=false;S.showZoom=false;S.showRuler=true;},auto:true}
+];
+function syncToggles(){
+ ['showVectors','showArc','showRadii','showAngles','showZoom','showRuler'].forEach(function(id){var el=$('#'+id);if(el)el.checked=!!S[id];});
+ var ib=$('#infBtn');if(ib)ib.classList.toggle('on',S.Ninf);
+}
+function applyGuide(i){
+ guideIndex=Math.max(0,Math.min(GUIDE.length-1,i));
+ S.playing=false;if(animId)cancelAnimationFrame(animId);animId=null;
+ var g=GUIDE[guideIndex];g.apply();
+ syncToggles();
+ render();
+ updateGuideUI();
+ if(g.auto){S.playing=true;animStart=0;var pb=$('#playBtn');if(pb)pb.textContent='⏸ 暂停';animId=requestAnimationFrame(tick);}
+}
+function updateGuideUI(){
+ var g=GUIDE[guideIndex];
+ var st=$('#guideStep');if(st)st.textContent=(guideIndex+1)+' / '+GUIDE.length;
+ var tx=$('#guideText');if(tx)tx.innerHTML='<b>'+g.title+'</b>：'+esc(g.text);
+ var dots=$('#guideDots');
+ if(dots){dots.innerHTML=GUIDE.map(function(x,i){return '<button class="gdot'+(i===guideIndex?' on':'')+'" type="button" data-g="'+i+'">'+(i+1)+'</button>';}).join('');$$('#guideDots .gdot').forEach(function(b){b.addEventListener('click',function(){stopGuide();applyGuide(+b.dataset.g);});});}
+ var pb=$('#guidePlay');if(pb)pb.textContent=guidePlaying?'⏸ 暂停 8 步':'▶ 播放 8 步';
+}
+function stopGuide(){guidePlaying=false;if(guideTimer){clearTimeout(guideTimer);guideTimer=null;}if(S.playing)stopAnim();var pb=$('#guidePlay');if(pb)pb.textContent='▶ 播放 8 步';}
+function guidePlayToggle(){
+ if(guidePlaying){stopGuide();return;}
+ guidePlaying=true;applyGuide(0);
+ var next=function(){if(!guidePlaying)return;if(guideIndex>=GUIDE.length-1){stopGuide();return;}applyGuide(guideIndex+1);guideTimer=setTimeout(next,3600);};
+ guideTimer=setTimeout(next,3600);
+}
+function bindGuide(){
+ var g=$('#guide');if(!g)return;
+ updateGuideUI();
+ $('#guidePrev').addEventListener('click',function(){stopGuide();applyGuide(guideIndex-1);});
+ $('#guideNext').addEventListener('click',function(){stopGuide();applyGuide(guideIndex+1);});
+ $('#guidePlay').addEventListener('click',guidePlayToggle);
+}
+function zoneP(t){var r=1/(1+0.17*t);return {x:r*Math.cos(t),y:r*Math.sin(t)};}
+function drawZoneGeo(){
+ var cv=$('#zoneGeo');if(!cv)return;
+ var f=fit(cv),ctx=f.ctx,w=f.w,h=f.h;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle=pal.bg;ctx.fillRect(0,0,w,h);grid(ctx,w,h);
+ var cx=w*.5,cy=h*.52,R=Math.min(w,h)*.34;
+ for(var m=1;m<=Z.n;m++){
+  var r=R*Math.sqrt(m/Z.n);
+  var odd=(m%2===1);
+  if(Z.odd&&!odd){continue;}
+  ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.fillStyle=odd?pal.cyan:pal.line;ctx.globalAlpha=odd?.22:.14;ctx.fill();ctx.globalAlpha=1;
+  ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.strokeStyle=odd?pal.cyan:pal.line2;ctx.lineWidth=1;ctx.stroke();
+ }
+ label(ctx,10,12,'圆孔半波带','#8A9BB0','left',10);
+ label(ctx,cx,cy-R+16,'N_z='+Z.n+' 带','#F3C969','center',10);
+ label(ctx,cx,cy+R+20,Z.odd?'只透奇数带':'全部带透光','#8A9BB0','center',10);
+ var lm=1.18;line(ctx,cx,cy,cx+R*lm,cy,pal.dim,1,[4,4]);label(ctx,cx+R*lm+4,cy-8,'r_m','#A8B3C7','left',9);
+}
+function drawZonePhasor(){
+ var cv=$('#zonePhasor');if(!cv)return;
+ var f=fit(cv),ctx=f.ctx,w=f.w,h=f.h;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle=pal.bg;ctx.fillRect(0,0,w,h);grid(ctx,w,h);
+ var N=Z.n;
+ var spiral=[];var n=Math.max(240,N*40);
+ for(var i=0;i<=n;i++){var t=N*PI*i/n;spiral.push(zoneP(t));}
+ var pts=[];for(var k=0;k<=N;k++)pts.push(zoneP(k*PI));
+ var sum={x:0,y:0};var oddsum={x:0,y:0};
+ for(var k2=0;k2<N;k2++){
+  var a=pts[k2],b=pts[k2+1];var vx=b.x-a.x,vy=b.y-a.y;
+  sum.x+=vx;sum.y+=vy;
+  if(k2%2===0){oddsum.x+=vx;oddsum.y+=vy;}
+ }
+ var used=Z.odd?oddsum:sum;
+ var A1=Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y);
+ var Aall=Math.hypot(sum.x,sum.y),Aodd=Math.hypot(oddsum.x,oddsum.y);
+ // bbox of spiral and zone endpoints
+ var minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+ spiral.concat(pts).forEach(function(p){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);});
+ var dx=Math.max(maxX-minX,1e-6),dy=Math.max(maxY-minY,1e-6);
+ var pad=30,sc=Math.min((w-2*pad)/dx,(h-2*pad)/dy);
+ var ox=(w-dx*sc)/2-minX*sc,oy=(h-dy*sc)/2+maxY*sc;
+ function M(p){return {x:ox+p.x*sc,y:oy-p.y*sc};}
+ if(Z.spiral){ctx.save();ctx.beginPath();spiral.forEach(function(p,i){var q=M(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});ctx.strokeStyle=pal.cyan;ctx.lineWidth=1.6;ctx.globalAlpha=.38;ctx.stroke();ctx.globalAlpha=1;ctx.restore();}
+ // zone vectors
+ for(var j=0;j<N;j++){
+  if(Z.odd&&j%2===1)continue;
+  var a=M(pts[j]),b=M(pts[j+1]);
+  arrow(ctx,a.x,a.y,b.x,b.y,j%2?pal.dim:pal.cyan,1.4);
+ }
+ // resultant
+ var p0=M(pts[0]);var pend=M(Z.odd?{x:oddsum.x+pts[0].x,y:oddsum.y+pts[0].y}:pts[N]);
+ arrow(ctx,p0.x,p0.y,pend.x,pend.y,pal.orange,2.6);
+ // endpoints
+ ctx.beginPath();ctx.arc(p0.x,p0.y,3,0,TAU);ctx.fillStyle=pal.green;ctx.fill();
+ label(ctx,p0.x-10,p0.y+12,'P₀','#7CFFB2','center',9);
+ label(ctx,w-10,16,'N_z='+N+(Z.odd?' · 奇数带':' · 全透明'),'#F3C969','right',10);
+ label(ctx,w-10,32,'相邻带 ≈ 反向','#8A9BB0','right',9);
+ if(N>=4)label(ctx,10,h-10,'螺旋（示意）：幅度缓降、每半转反相','#8A9BB0','left',9);
+ var ro=$('#zoneReadout');if(ro){ro.innerHTML='<div class="zr"><span>A₁</span><b>'+fmt(A1,3)+'</b></div><div class="zr"><span>|A_all|/A₁</span><b>'+fmt(Aall/A1,3)+'</b></div><div class="zr green"><span>|A_odd|/A₁</span><b>'+fmt(Aodd/A1,3)+'</b></div><div class="zr orange"><span>当前 |A|/A₁</span><b>'+fmt((Z.odd?Aodd:Aall)/A1,3)+'</b></div>';}
+}
+function renderZone(){drawZoneGeo();drawZonePhasor();}
+function bindZone(){
+ var zn=$('#zoneN');if(!zn)return;
+ zn.addEventListener('input',function(){Z.n=Math.round(+zn.value);$('#zoneNOut').textContent=Z.n;renderZone();});
+ $('#zoneOdd').addEventListener('change',function(){Z.odd=this.checked;renderZone();});
+ $('#zoneSpiral').addEventListener('change',function(){Z.spiral=this.checked;renderZone();});
+ $('#zoneReset').addEventListener('click',function(){Z.n=6;Z.odd=false;Z.spiral=true;zn.value=6;$('#zoneNOut').textContent='6';$('#zoneOdd').checked=false;$('#zoneSpiral').checked=true;renderZone();});
+}
 function bind(){
- var theta=$('#theta'),ratio=$('#ratio'),n=$('#n');
+ var theta=$('#theta'),a=$('#a'),lam=$('#lam'),n=$('#n');
  theta.addEventListener('input',function(){S.theta=+theta.value;stopAnim();render();});
- ratio.addEventListener('input',function(){S.ratio=+ratio.value;stopAnim();render();});
+ a.addEventListener('input',function(){S.a=+a.value;stopAnim();render();});
+ lam.addEventListener('input',function(){S.lam=+lam.value;stopAnim();render();});
  n.addEventListener('input',function(){S.N=Math.round(+n.value);S.Ninf=false;$('#infBtn').classList.remove('on');stopAnim();render();});
  $('#infBtn').addEventListener('click',function(){S.Ninf=!S.Ninf;this.classList.toggle('on',S.Ninf);stopAnim();render();});
  $('#playBtn').addEventListener('click',function(){
@@ -638,7 +824,7 @@ function bind(){
   else{stopAnim();}
  });
  $('#resetBtn').addEventListener('click',function(){
-  S.theta=10;S.ratio=3;S.N=16;S.Ninf=false;S.playing=false;
+  S.theta=10;S.a=1.65;S.lam=550;S.N=16;S.Ninf=false;S.playing=false;
   ['showVectors','showArc','showRadii','showAngles','showZoom','showRuler'].forEach(function(id){S[id]=true;var el=$('#'+id);if(el)el.checked=true;});
   $('#infBtn').classList.remove('on');
   stopAnim();render();
@@ -657,6 +843,7 @@ function bind(){
  ic.addEventListener('pointermove',function(e){if(drag){setFromPointer(e.clientX);e.preventDefault();}});
  ic.addEventListener('pointerup',function(e){drag=false;try{ic.releasePointerCapture(e.pointerId);}catch(x){}});
  ic.addEventListener('pointercancel',function(){drag=false;});
+ bindZone();bindGuide();renderZone();
  // initial
  render();
  window.addEventListener('resize',function(){clearTimeout(window.__slitResize);window.__slitResize=setTimeout(render,120);});
