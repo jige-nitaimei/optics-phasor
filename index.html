@@ -138,6 +138,11 @@ footer{font-size:10px;color:var(--dim);line-height:1.8;margin-top:14px;padding:0
 .zone-readout .zr.orange b{color:var(--orange)}
 .zone-readout .zr.green b{color:var(--green)}
 @media(max-width:760px){.zone-grid{grid-template-columns:1fr}.zone-readout{grid-template-columns:1fr 1fr}}
+
+.grating-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;align-items:start}
+#gratingPhasor{display:block;width:100%;height:320px;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin:4px 0}
+.grating-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:760px){.grating-grid{grid-template-columns:1fr}.grating-controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -256,6 +261,23 @@ footer{font-size:10px;color:var(--dim);line-height:1.8;margin-top:14px;padding:0
   </div>
   <div class="zone-readout" id="zoneReadout"></div>
   <div class="tip"><b>不要和单缝的 N 混：</b>单缝的 N 是“缝上子波数”；这里的 N<sub>z</sub> 是“半波带数”。单缝相量轨迹是圆弧；半波带相邻矢量近似反相，连续极限是螺旋（示意）。</div>
+</section>
+
+
+<section class="card grating-card" id="gratingSection">
+  <h2>多缝 / 光栅相量：N 条缝等幅、等相位差</h2>
+  <div class="grating-grid">
+    <canvas id="gratingPhasor" aria-label="多缝光栅相量图"></canvas>
+    <div>
+      <p>每条缝贡献一个等幅相量；相邻缝相位差 δ=2π(d/λ)sinθ。首尾相接：δ=2πm 时首尾重合（主极大）；N 越大，主极大越锐。</p>
+      <div class="grating-controls">
+        <label class="slider"><div class="lab"><span>缝数 N<sub>s</sub></span><output id="gNOut">6</output></div><input id="gN" type="range" min="2" max="12" step="1" value="6"></label>
+        <label class="slider"><div class="lab"><span>d / a（缝距/缝宽）</span><output id="gDaOut">2.5</output></div><input id="gDa" type="range" min="1" max="6" step="0.1" value="2.5"></label>
+      </div>
+      <div class="zone-readout" id="gReadout"></div>
+    </div>
+  </div>
+  <div class="tip"><b>和单缝相量区分：</b>单缝的 N 是“缝上子波数”，连续极限是圆弧；这里 N<sub>s</sub> 是“缝的条数”，是 N<sub>s</sub> 个等幅相量的正多边形/折线。缺级由 d/a 与单缝包络共同决定。</div>
 </section>
 
 <section class="card narrative" aria-live="polite">
@@ -647,6 +669,7 @@ function markPreset(c){
 function render(){
  var c=calc();
  updateReadouts(c);
+ renderGrating(c);
  drawPhasor(c);
  drawGeometry(c);
  drawIntensity(c);
@@ -696,6 +719,37 @@ function setFromPointer(clientX){
  stopAnim();
  render();
 }
+var G={n:6,da:2.5};
+function renderGrating(c){
+ var cv=$('#gratingPhasor');if(!cv)return;
+ var f=fit(cv),ctx=f.ctx,w=f.w,h=f.h;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle=pal.bg;ctx.fillRect(0,0,w,h);grid(ctx,w,h);
+ var N=G.n, delta=TAU*G.da*c.ratio*Math.sin(c.theta*PI/180);
+ var pts=[{x:0,y:0}],xA=0,yA=0;
+ for(var j=0;j<N;j++){var a=j*delta;xA+=Math.cos(a)/N;yA+=Math.sin(a)/N;pts.push({x:xA,y:yA});}
+ var A=Math.abs(delta)<1e-6?1:Math.sin(N*delta/2)/(N*Math.sin(delta/2));
+ var Ag=Math.abs(A); var It=c.I*Ag*Ag;
+ var minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+ pts.forEach(function(p){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);});
+ var dx=Math.max(maxX-minX,1e-6),dy=Math.max(maxY-minY,1e-6);
+ var pad=32,sc=Math.min((w-2*pad)/dx,(h-2*pad)/dy);
+ var ox=(w-dx*sc)/2-minX*sc,oy=(h-dy*sc)/2+maxY*sc;
+ function M(p){return {x:ox+p.x*sc,y:oy-p.y*sc};}
+ for(var k=0;k<N;k++){var a1=M(pts[k]),b1=M(pts[k+1]);arrow(ctx,a1.x,a1.y,b1.x,b1.y,k%2?pal.cyan:pal.dim,1.5);}
+ var p0=M(pts[0]),pN=M(pts[N]);
+ arrow(ctx,p0.x,p0.y,pN.x,pN.y,pal.orange,2.8);
+ ctx.beginPath();ctx.arc(p0.x,p0.y,3,0,TAU);ctx.fillStyle=pal.green;ctx.fill();
+ label(ctx,p0.x-10,p0.y+12,'P₀','#7CFFB2','center',9);
+ label(ctx,w-10,16,'N_s='+N+' · d/a='+fmt(G.da,1),'#F3C969','right',10);
+ label(ctx,w-10,32,'δ='+fmt(delta,2)+' rad','#8A9BB0','right',9);
+ var ro=$('#gReadout');if(ro){ro.innerHTML='<div class="zr"><span>d/λ</span><b>'+fmt(G.da*c.ratio,2)+'</b></div><div class="zr"><span>δ/2π</span><b>'+fmt(delta/TAU,2)+'</b></div><div class="zr green"><span>|A_N|/A₀</span><b>'+fmt(Ag,3)+'</b></div><div class="zr orange"><span>I_total/I₀</span><b>'+fmt(It,4)+'</b></div>';}
+}
+function bindGrating(){
+ var gn=$('#gN'),gd=$('#gDa');if(!gn)return;
+ gn.addEventListener('input',function(){G.n=Math.round(+gn.value);$('#gNOut').textContent=G.n;renderGrating(calc());});
+ gd.addEventListener('input',function(){G.da=+gd.value;$('#gDaOut').textContent=fmt(G.da,1);renderGrating(calc());});
+}
+
 var Z={n:6,odd:false,spiral:true};
 var guideIndex=0,guideTimer=null,guidePlaying=false;
 var GUIDE=[
@@ -843,7 +897,7 @@ function bind(){
  ic.addEventListener('pointermove',function(e){if(drag){setFromPointer(e.clientX);e.preventDefault();}});
  ic.addEventListener('pointerup',function(e){drag=false;try{ic.releasePointerCapture(e.pointerId);}catch(x){}});
  ic.addEventListener('pointercancel',function(){drag=false;});
- bindZone();bindGuide();renderZone();
+ bindZone();bindGuide();bindGrating();renderZone();
  // initial
  render();
  window.addEventListener('resize',function(){clearTimeout(window.__slitResize);window.__slitResize=setTimeout(render,120);});
